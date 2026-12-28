@@ -6,6 +6,26 @@ export interface ParsedRoute {
   adminTab: AdminTab;
 }
 
+export const BASE_URL = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
+export function resolveAssetPath(assetPath?: string): string | undefined {
+  if (!assetPath) return assetPath;
+  if (
+    assetPath.startsWith('data:') ||
+    assetPath.startsWith('http://') ||
+    assetPath.startsWith('https://') ||
+    assetPath.startsWith('blob:')
+  ) {
+    return assetPath;
+  }
+
+  const normalized = assetPath.startsWith('/') ? assetPath.slice(1) : assetPath;
+  if (BASE_URL !== '/' && assetPath.startsWith(BASE_URL)) {
+    return assetPath;
+  }
+  return `${BASE_URL}${normalized}`;
+}
+
 export function buildPath(
   page: PageRoute,
   options?: {
@@ -16,31 +36,34 @@ export function buildPath(
 ): string {
   switch (page) {
     case 'home':
-      return '/index.html';
+      return `${BASE_URL}index.html`;
     case 'menu':
       if (options?.category && options.category !== 'all') {
-        return `/menu.html?category=${encodeURIComponent(options.category)}`;
+        return `${BASE_URL}menu.html?category=${encodeURIComponent(
+          options.category
+        )}`;
       }
-      return '/menu.html';
+      return `${BASE_URL}menu.html`;
     case 'beans':
-      return '/beans.html';
+      return `${BASE_URL}beans.html`;
     case 'about':
-      return '/about.html';
+      return `${BASE_URL}about.html`;
     case 'gallery':
-      return '/gallery.html';
+      return `${BASE_URL}gallery.html`;
     case 'contact':
-      return '/contact.html';
+      return `${BASE_URL}contact.html`;
     case 'admin': {
       const tab = options?.adminTab ?? 'overview';
-      const base =
-        tab === 'overview' ? '/admin.html' : `/admin-${tab}.html`;
+      const fileName =
+        tab === 'overview' ? 'admin.html' : `admin-${tab}.html`;
+      const base = `${BASE_URL}${fileName}`;
       if (options?.editItemId && tab === 'products') {
         return `${base}?edit=${encodeURIComponent(options.editItemId)}`;
       }
       return base;
     }
     default:
-      return '/index.html';
+      return `${BASE_URL}index.html`;
   }
 }
 

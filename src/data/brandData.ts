@@ -6,13 +6,15 @@ import type {
   SiteContentState,
 } from '../types';
 
+import { resolveAssetPath } from '../utils/router';
+
 export const BRAND_IMAGES = {
-  hero: '/src/assets/images/hero_turkish_coffee_1798208113218.jpg',
-  turkish: '/src/assets/images/category_turkish_coffee_1798208114235.jpg',
-  espresso: '/src/assets/images/category_espresso_latte_1798208115239.jpg',
-  matchaBoba: '/src/assets/images/category_matcha_boba_1798208114720.jpg',
-  waffles: '/src/assets/images/category_waffles_pancakes_1798208117740.jpg',
-  beans: '/src/assets/images/category_coffee_beans_1798208115228.jpg',
+  hero: resolveAssetPath('/src/assets/images/hero_turkish_coffee_1798208113218.jpg')!,
+  turkish: resolveAssetPath('/src/assets/images/category_turkish_coffee_1798208114235.jpg')!,
+  espresso: resolveAssetPath('/src/assets/images/category_espresso_latte_1798208115239.jpg')!,
+  matchaBoba: resolveAssetPath('/src/assets/images/category_matcha_boba_1798208114720.jpg')!,
+  waffles: resolveAssetPath('/src/assets/images/category_waffles_pancakes_1798208117740.jpg')!,
+  beans: resolveAssetPath('/src/assets/images/category_coffee_beans_1798208115228.jpg')!,
 } as const;
 
 export const UNVERIFIED_PHONE_CANDIDATES = ['01050488757', '01099838692'] as const;

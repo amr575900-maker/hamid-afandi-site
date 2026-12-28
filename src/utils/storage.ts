@@ -1,5 +1,6 @@
 import { INITIAL_CONTENT_STATE } from '../data/brandData';
 import type { SiteContentState } from '../types';
+import { resolveAssetPath } from './router';
 
 const STORAGE_KEY = 'hamid-afandi-site-content-v1';
 const LANG_KEY = 'hamid-afandi-lang-v1';
@@ -26,23 +27,36 @@ export function loadSiteContent(): SiteContentState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_CONTENT_STATE;
     const parsed = JSON.parse(raw) as Partial<SiteContentState>;
+    const rawCategories =
+      Array.isArray(parsed.categories) && parsed.categories.length > 0
+        ? parsed.categories
+        : INITIAL_CONTENT_STATE.categories;
+    const rawMenuItems =
+      Array.isArray(parsed.menuItems) && parsed.menuItems.length > 0
+        ? parsed.menuItems
+        : INITIAL_CONTENT_STATE.menuItems;
+    const rawGalleryItems =
+      Array.isArray(parsed.galleryItems) && parsed.galleryItems.length > 0
+        ? parsed.galleryItems
+        : INITIAL_CONTENT_STATE.galleryItems;
+
     return {
       settings: {
         ...INITIAL_CONTENT_STATE.settings,
         ...(parsed.settings ?? {}),
       },
-      categories:
-        Array.isArray(parsed.categories) && parsed.categories.length > 0
-          ? parsed.categories
-          : INITIAL_CONTENT_STATE.categories,
-      menuItems:
-        Array.isArray(parsed.menuItems) && parsed.menuItems.length > 0
-          ? parsed.menuItems
-          : INITIAL_CONTENT_STATE.menuItems,
-      galleryItems:
-        Array.isArray(parsed.galleryItems) && parsed.galleryItems.length > 0
-          ? parsed.galleryItems
-          : INITIAL_CONTENT_STATE.galleryItems,
+      categories: rawCategories.map((cat) => ({
+        ...cat,
+        coverImage: resolveAssetPath(cat.coverImage),
+      })),
+      menuItems: rawMenuItems.map((item) => ({
+        ...item,
+        image: resolveAssetPath(item.image),
+      })),
+      galleryItems: rawGalleryItems.map((g) => ({
+        ...g,
+        image: resolveAssetPath(g.image),
+      })),
     };
   } catch {
     return INITIAL_CONTENT_STATE;
